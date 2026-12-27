@@ -25,6 +25,9 @@ app.post('/api/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), pa
 app.use(express.json({ limit: '6mb' })); // receipt photos are sent as base64
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+// Health check for Docker and hosting platforms. Does not touch the database, so it answers while the app starts.
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
 // Every API request waits until the database is ready (migrations applied). Costs nothing after the first time.
 app.use('/api', (req, res, next) => { ready().then(() => next(), next); });
 
